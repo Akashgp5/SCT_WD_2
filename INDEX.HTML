@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 100%;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .history {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            height: 20px;
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .current-display {
+            color: white;
+            font-size: 36px;
+            text-align: right;
+            margin-top: 10px;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 45px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .memory-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .memory-indicator.active {
+            display: block;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: #f0f0f0;
+            color: #333;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .operator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .operator:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .equals {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            grid-column: span 2;
+            font-weight: 600;
+        }
+
+        .equals:hover {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        }
+
+        .clear {
+            background: #ff6b6b;
+            color: white;
+            font-weight: 600;
+        }
+
+        .clear:hover {
+            background: #ff5252;
+        }
+
+        .memory {
+            background: #4ecdc4;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .memory:hover {
+            background: #3db5ad;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+            }
+            
+            button {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .current-display {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            button {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .current-display {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="memory-indicator" id="memoryIndicator">M</div>
+            <div class="history" id="history"></div>
+            <div class="current-display" id="display">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">AC</button>
+            <button class="clear" onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendOperator('%')">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button class="memory" onclick="memoryClear()">MC</button>
+            <button class="memory" onclick="memoryRecall()">MR</button>
+            <button class="memory" onclick="memoryAdd()">M+</button>
+            <button class="memory" onclick="memorySubtract()">M-</button>
+            
+            <button class="zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let currentDisplay = '0';
+        let previousValue = null;
+        let currentOperator = null;
+        let waitingForOperand = false;
+        let memory = 0;
+        let history = '';
+
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            display.textContent = currentDisplay;
+            
+            if (currentDisplay.length > 10) {
+                display.style.fontSize = '24px';
+            } else if (currentDisplay.length > 8) {
+                display.style.fontSize = '28px';
+            } else {
+                display.style.fontSize = '36px';
+            }
+        }
+
+        function updateHistory() {
+            document.getElementById('history').textContent = history;
+        }
+
+        function updateMemoryIndicator() {
+            const indicator = document.getElementById('memoryIndicator');
+            if (memory !== 0) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        }
+
+        function clearAll() {
+            currentDisplay = '0';
+            previousValue = null;
+            currentOperator = null;
+            waitingForOperand = false;
+            history = '';
+            updateDisplay();
+            updateHistory();
+        }
+
+        function deleteLast() {
+            if (currentDisplay.length > 1) {
+                currentDisplay = currentDisplay.slice(0, -1);
+            } else {
+                currentDisplay = '0';
+            }
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (waitingForOperand) {
+                currentDisplay = num;
+                waitingForOperand = false;
+            } else {
+                currentDisplay = currentDisplay === '0' ? num : currentDisplay + num;
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (waitingForOperand) {
+                currentDisplay = '0.';
+                waitingForOperand = false;
+            } else if (currentDisplay.indexOf('.') === -1) {
+                currentDisplay += '.';
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            const inputValue = parseFloat(currentDisplay);
+            
+            if (previousValue === null) {
+                previousValue = inputValue;
+            } else if (currentOperator && !waitingForOperand) {
+                const result = performCalculation();
+                currentDisplay = `${parseFloat(result.toFixed(10))}`;
+                previousValue = result;
+                updateDisplay();
+            }
+            
+            waitingForOperand = true;
+            currentOperator = operator;
+            
+            // Update history
+            history = `${previousValue} ${operator === '*' ? '×' : operator === '/' ? '÷' : operator === '-' ? '−' : operator}`;
+            updateHistory();
+        }
+
+        function performCalculation() {
+            const inputValue = parseFloat(currentDisplay);
+            let result = previousValue;
+            
+            if (currentOperator === '+') {
+                result += inputValue;
+            } else if (currentOperator === '-') {
+                result -= inputValue;
+            } else if (currentOperator === '*') {
+                result *= inputValue;
+            } else if (currentOperator === '/') {
+                result /= inputValue;
+            } else if (currentOperator === '%') {
+                result = result * (inputValue / 100);
+            }
+            
+            return result;
+        }
+
+        function calculate() {
+            if (currentOperator && previousValue !== null) {
+                const result = performCalculation();
+                
+                // Update history with full equation
+                const inputValue = parseFloat(currentDisplay);
+                history = `${previousValue} ${currentOperator === '*' ? '×' : currentOperator === '/' ? '÷' : currentOperator === '-' ? '−' : currentOperator} ${inputValue} =`;
+                updateHistory();
+                
+                currentDisplay = `${parseFloat(result.toFixed(10))}`;
+                previousValue = null;
+                currentOperator = null;
+                waitingForOperand = true;
+                updateDisplay();
+            }
+        }
+
+        function memoryClear() {
+            memory = 0;
+            updateMemoryIndicator();
+        }
+
+        function memoryRecall() {
+            currentDisplay = `${memory}`;
+            waitingForOperand = true;
+            updateDisplay();
+        }
+
+        function memoryAdd() {
+            memory += parseFloat(currentDisplay);
+            waitingForOperand = true;
+            updateMemoryIndicator();
+        }
+
+        function memorySubtract() {
+            memory -= parseFloat(currentDisplay);
+            waitingForOperand = true;
+            updateMemoryIndicator();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (event) => {
+            if (event.key >= '0' && event.key <= '9') {
+                appendNumber(event.key);
+            } else if (event.key === '.') {
+                appendDecimal();
+            } else if (event.key === '+' || event.key === '-' || event.key === '*' || event.key === '/' || event.key === '%') {
+                appendOperator(event.key);
+            } else if (event.key === 'Enter' || event.key === '=') {
+                calculate();
+            } else if (event.key === 'Escape' || event.key === 'c' || event.key === 'C') {
+                clearAll();
+            } else if (event.key === 'Backspace') {
+                deleteLast();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+        updateMemoryIndicator();
+    </script>
+</body>
+</html>
